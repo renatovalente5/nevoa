@@ -17,7 +17,7 @@
       "curto": "Laundry",
       "area": "Lavandaria e engomadoria",
       "pagina": "/lavandaria/",
-      "estado": "em-breve",
+      "estado": "ativo",
       "foto": "loja-letreiro",
       "icone": "maquina"
     },
@@ -27,7 +27,7 @@
       "curto": "Express",
       "area": "Recolhas e entregas",
       "pagina": "/recolhas-e-entregas/",
-      "estado": "em-breve",
+      "estado": "ativo",
       "foto": "marca-recolha",
       "icone": "carrinha"
     }
