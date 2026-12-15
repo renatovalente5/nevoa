@@ -594,7 +594,8 @@ export function privacidade(ctx) {
   const { site } = ctx;
   const quem = site.empresa.firma ? `${esc(site.empresa.firma)}, NIF ${esc(site.empresa.nif)}` : '[firma e NIF por confirmar]';
   const config = {
-    alojamento: 'github-pages',
+    alojamento: 'cloudflare',
+    dns: 'cloudflare',
     email: 'outro',
     emailNome: 'Dominios.pt (Dominios S.A.)',
     whatsapp: Boolean(site.whatsapp),
