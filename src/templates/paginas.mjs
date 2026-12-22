@@ -609,6 +609,7 @@ export function privacidade(ctx) {
   <h2>Que dados tratamos e para quê</h2>
   <p>Este site não tem contas, não usa cookies e não guarda nada do que escreve: o formulário do pedido de orçamento só prepara a mensagem, que envia por si pelo WhatsApp ou pelo seu email. No seu aparelho fica apenas, enquanto a janela estiver aberta, a indicação de que já viu a intro da página inicial, para não a repetir (sessionStorage). Tratamos os dados que nos envia (nome, contacto, morada do serviço e o que nos conta) para responder ao pedido, fazer o orçamento e, se o aceitar, prestar e faturar o serviço.</p>
   <p>A base é o seu pedido e o contrato que daí resulte (RGPD, art. 6.º, n.º 1, alínea b)) e, na faturação, a obrigação legal (alínea c)).</p>
+  <p>Para saber quantas visitas o site tem, contamos as páginas vistas no próprio site, sem guardar nada no seu aparelho nem o endereço IP: só a página, de onde veio a visita (por exemplo, do Google) e o país. A base é o nosso interesse legítimo (alínea f)).</p>
   <h2>Por quanto tempo</h2>
   <ul><li>${esc(prazos.pedidosDeContacto.texto)}</li><li>${esc(prazos.encomendas.texto.replace('Encomendas e facturas', 'Serviços prestados e faturas'))}</li></ul>
   <h2>Quem mais os vê</h2>
