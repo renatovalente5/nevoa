@@ -13,6 +13,7 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import * as R from '../src/lib/regras.mjs';
 import { ICONES, ICONES_DOS_CARTOES } from '../src/lib/icones.mjs';
+import { conferirAssinatura } from '../src/assinatura-r-digital.mjs';
 
 const RAIZ = join(dirname(fileURLToPath(import.meta.url)), '..');
 const SITE = join(RAIZ, '_site');
@@ -63,6 +64,7 @@ for (const p of paginas) {
   // âncoras internas da mesma página
   for (const m of html.matchAll(/href="#([^"]+)"/g)) if (!/^pedido/.test(m[1])) prova(html.includes(`id="${m[1]}"`), `${rel}: âncora #${m[1]} sem destino`);
   prova(html.includes('livroreclamacoes.pt'), `${rel}: sem o Livro de Reclamações no rodapé`);
+  prova(!conferirAssinatura(html).length, `${rel}: ${conferirAssinatura(html).join('; ')}`);
   prova(/\(Chamada para a rede (móvel|fixa) nacional\)/.test(html), `${rel}: telefone sem a nota da chamada`);
   prova(!new RegExp(`WhatsApp[^<]{0,40}${S.telefone}`).test(corpo), `${rel}: o WhatsApp mostra o número (só a ligação)`);
   prova(/<p>© \d{4} NEVOA Premium Services<\/p>/.test(html), `${rel}: linha do © diferente de «© ano Marca»`);

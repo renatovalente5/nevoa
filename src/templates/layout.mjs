@@ -1,6 +1,7 @@
 // A moldura de todas as páginas: <head>, cabeçalho, menu, rodapé e (na pré-visualização) a barra das propostas.
 import { esc, marca, marcaFontes, icone, jsonLd, whatsappHref } from './util.mjs';
 import { livroReclamacoes, telefoneHtml } from '../../legal-comum/index.mjs';
+import { assinatura } from '../assinatura-r-digital.mjs';
 
 export const VARIANTES = {
   a: { nome: 'Névoa', tema: 'escuro', resumo: 'preto e dourado, com a névoa dourada a mexer na capa' },
@@ -170,6 +171,7 @@ function rodape(ctx) {
       <li>${livroReclamacoes()}</li>
     </ul>
   </div>
+  ${assinatura({ tom: escuro ? 'preto' : 'claro' })}
 </footer>`;
 }
 

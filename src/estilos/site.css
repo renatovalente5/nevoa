@@ -569,6 +569,7 @@ html[data-tema="claro"] body:not(.inicio) main::before { display: none; }
 .rodape__legal ul { display: flex; flex-wrap: wrap; gap: 4px 20px; }
 .rodape__legal a { display: inline-flex; align-items: center; min-height: 32px; color: var(--texto-3); text-decoration: none; }
 .rodape__legal a:hover { color: var(--texto); text-decoration: underline; }
+.assinatura-rd { color: var(--texto-3); font-size: 14px; }
 @media (min-width: 1100px) { .rodape__grelha { grid-template-columns: minmax(0, 2fr) repeat(2, minmax(0, 1fr)); } .rodape__marca { grid-column: auto; } }
 @media (max-width: 759px) { .rodape__legal { flex-direction: column; align-items: flex-start; } .rodape__legal ul { gap: 0 16px; } }
 
@@ -633,3 +634,19 @@ html.com-intro:not(.intro-feita) { overflow: hidden; }
   .revelar { opacity: 0; translate: 0 26px; }
   .revelar.visivel { opacity: 1; translate: 0 0; transition: opacity .9s ease var(--d, 0s), translate .7s var(--curva) var(--d, 0s); }
 }
+
+/* ——— assinatura-r-digital 1.2.0: vem de ~/Websites/_ferramentas/assinatura-r-digital; atualiza-se com o instalar.mjs de lá ——— */
+/* A cor e o tamanho das letras são os do «©» de cada site: dão-se em .assinatura-rd, na folha dele. O fundo é um véu por cima da cor do rodapé. */
+.assinatura-rd { display: flex; justify-content: center; padding-bottom: env(safe-area-inset-bottom); text-transform: none; white-space: nowrap; background: rgb(0 0 0 / .05); background: color-mix(in srgb, currentColor 9%, transparent); }
+.assinatura-rd--escuro { background: rgb(0 0 0 / .22); }
+.assinatura-rd--preto { background: rgb(255 255 255 / .08); }
+.assinatura-rd.assinatura-rd .assinatura-rd__ligacao { display: inline-flex; align-items: baseline; column-gap: .5em; min-height: 48px; margin: 0; padding: 0 16px; color: inherit; font: inherit; line-height: 1.4; letter-spacing: inherit; text-decoration: none; }
+.assinatura-rd.assinatura-rd .assinatura-rd__logotipo { flex: none; width: 76.4px; height: 16px; margin: 15px 0 0; overflow: visible; color: inherit; }
+.assinatura-rd.assinatura-rd .assinatura-rd__ligacao:focus-visible { outline-offset: -6px; }
+/* só no iPhone, posta pelo assinatura.js: a cor da faixa segue por trás da barra do Safari */
+.assinatura-rd { isolation: isolate; }
+.assinatura-rd.assinatura-rd .assinatura-rd__ligacao { position: relative; z-index: 1; } /* as letras ficam por cima da tira */
+.assinatura-rd__tira { position: fixed; right: 0; bottom: 0; left: 0; height: 8px; visibility: hidden; pointer-events: none; }
+@media print { .assinatura-rd__tira { display: none; } }
+@media (hover: hover) { .assinatura-rd .assinatura-rd__ligacao:hover span { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .22em; } }
+/* ——— fim da assinatura-r-digital ——— */
