@@ -157,8 +157,8 @@ function rodape(ctx) {
       <h2 class="rodape__titulo">A NEVOA</h2>
       <ul>
         <li><a href="${ctx.href('/a-nevoa/')}">Quem somos</a></li>
-        <li><a href="${ctx.href('/limpeza/')}#antes-e-depois">Antes e depois</a></li>
-        <li><a href="${ctx.href('/contactos/')}#zona">Onde trabalhamos</a></li>
+${ctx.conteudo.antesDepois.length ? `        <li><a href="${ctx.href('/limpeza/')}#antes-e-depois">Antes e depois</a></li>
+` : ''}        <li><a href="${ctx.href('/contactos/')}#zona">Onde trabalhamos</a></li>
         <li><a href="${ctx.href('/contactos/')}">Contactos</a></li>
       </ul>
     </nav>

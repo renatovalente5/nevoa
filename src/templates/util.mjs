@@ -1,6 +1,6 @@
 // Funções comuns do gerador: escapar, imagens responsivas, vídeo, marca, ícones, dados estruturados.
 
-export const esc = (s = '') => String(s)
+export const esc = (s) => String(s ?? '')
   .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
 // O contexto de uma construção. base: onde o site vive (/nevoa no GitHub Pages); raiz: onde vivem as páginas desta

@@ -23,9 +23,17 @@ const textos = { site: lerTexto(R.FICHEIROS.site), servicos: lerTexto(R.FICHEIRO
 const { site: S, servicos: C } = R.paraOSite(JSON.parse(textos.site), JSON.parse(textos.servicos), R.validar(textos));
 const FOTOS = JSON.parse(textos.fotos);
 // o texto de uma página para procurar o que se escreveu: sem etiquetas, com os espaços de agarrar como espaços
-const escHtml = (t) => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-const plano = (html) => html.replace(/<[^>]+>/g, ' ').replace(/[\s\u00A0]+/g, ' ');
+// (as páginas saem em NFC: um texto colado de um PDF pode vir com os acentos à parte)
+const escHtml = (t) => String(t).normalize('NFC').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+// (a etiqueta que agarra uma palavra com hífen num título não separa nada: «pós-obra, vidros»)
+const plano = (html) => html.replace(/<span class="nw">([^<]*)<\/span>/g, '$1').replace(/<[^>]+>/g, ' ').replace(/[\s\u00A0]+/g, ' ');
 const tem = (html, t) => plano(html).includes(escHtml(t).replace(/[\s\u00A0]+/g, ' '));
+// O QUE O JOÃO ESCREVE NO PAINEL É DELE. As provas das palavras (uma alegação ambiental, uma promessa de garantia, o que o Renato mandou tirar, um
+// «undefined») são do texto do gerador: o que também está escrito no content/ não conta, senão a frase de um cartão parava a publicação sem ninguém
+// perceber porquê. Do que ele escreve tratam as regras (src/lib/regras.mjs), que lho dizem no painel.
+const osTextos = (v) => (typeof v === 'string' ? [v] : v && typeof v === 'object' ? Object.values(v).flatMap(osTextos) : []);
+const DELE = plano(Object.values(textos).flatMap((t) => osTextos(JSON.parse(t))).map(escHtml).join('\n'));
+const doGerador = (html, re) => [...html.matchAll(new RegExp(re.source, `${re.flags}g`))].some((m) => !DELE.includes(m[0].replace(/[\s\u00A0]+/g, ' ')));
 const base = (process.argv.find((a) => a.startsWith('--base=')) || '--base=').slice(7).replace(/\/$/, '');
 const paginas = [];
 (function andar(d) { for (const f of readdirSync(d)) { const p = join(d, f); if (statSync(p).isDirectory()) { if (f !== 'assets') andar(p); } else if (f.endsWith('.html')) paginas.push(p); } })(SITE);
@@ -47,11 +55,12 @@ for (const p of paginas) {
   const semScripts = html.replace(/<(script|style)[\s\S]*?<\/(script|style)>/g, '');
   const corpo = (semScripts.match(/<body[\s\S]*<\/body>/) || [''])[0];
   prova(/<title>[^<]{10,}<\/title>/.test(html), `${rel}: sem <title>`);
-  prova(/<meta name="description" content="[^"]{60,}">/.test(html), `${rel}: descrição em falta ou curta`);
+  const descricao = (html.match(/<meta name="description" content="([^"]*)"/) || [])[1] ?? '';
+  prova(descricao.length >= 60 || (descricao !== '' && descricao === escHtml(S.descricao)), `${rel}: descrição em falta ou curta`);
   prova((html.match(/<h1[\s>]/g) || []).length === 1, `${rel}: não tem exatamente um h1`);
   prova(/<html lang="pt-PT"/.test(html), `${rel}: língua`);
   prova(/<link rel="canonical" href="https?:\/\//.test(html), `${rel}: canonical`);
-  prova(!/\{\{|\}\}|undefined|NaN|\[object Object\]|null</.test(semScripts), `${rel}: texto por resolver (undefined, null, {{ }})`);
+  prova(!doGerador(semScripts, /\{\{|\}\}|undefined|NaN|\[object Object\]|null(?=<)/), `${rel}: texto por resolver (undefined, null, {{ }})`);
   if (legal) prova(html.includes('<meta name="robots" content="noindex">'), `${rel}: legal sem noindex`);
   const og = (html.match(/<meta property="og:image" content="([^"]+)"/) || [])[1];
   prova(og && existe(new URL(og).pathname), `${rel}: og:image em falta (${og})`);
@@ -66,16 +75,16 @@ for (const p of paginas) {
   prova(html.includes('livroreclamacoes.pt'), `${rel}: sem o Livro de Reclamações no rodapé`);
   prova(!conferirAssinatura(html).length, `${rel}: ${conferirAssinatura(html).join('; ')}`);
   prova(/\(Chamada para a rede (móvel|fixa) nacional\)/.test(html), `${rel}: telefone sem a nota da chamada`);
-  prova(!new RegExp(`WhatsApp[^<]{0,40}${S.telefone}`).test(corpo), `${rel}: o WhatsApp mostra o número (só a ligação)`);
+  prova(!doGerador(corpo, new RegExp(`WhatsApp[^<]{0,40}${S.telefone}`)), `${rel}: o WhatsApp mostra o número (só a ligação)`);
   prova(/<p>© \d{4} NEVOA Premium Services<\/p>/.test(html), `${rel}: linha do © diferente de «© ano Marca»`);
   prova(!/NIF \d|\b\d{9}\b(?![^<]*telefone)/.test(html.match(/<footer[\s\S]*<\/footer>/)?.[0].replace(/tel:\+351\d+/g, '').split(S.telefone).join('') || ''), `${rel}: o rodapé tem NIF ou outros dados da empresa`);
-  prova(!/soluções sustentáveis|ecológic|amigo do ambiente/i.test(semScripts), `${rel}: alegação ambiental genérica`);
-  prova(!/qualidade garantida|garantia de/i.test(semScripts), `${rel}: promessa de garantia`);
+  prova(!doGerador(semScripts, /soluções sustentáveis|ecológic|amigo do ambiente/i), `${rel}: alegação ambiental genérica`);
+  prova(!doGerador(semScripts, /qualidade garantida|garantia de/i), `${rel}: promessa de garantia`);
 }
 // a página inicial: sem secção de passos nem frase de fecho (regra do Renato), com os dados do negócio
 for (const ini of ['index.html', 'propostas/b/index.html', 'propostas/c/index.html'].map((f) => join(SITE, f)).filter(existsSync)) {
   const html = readFileSync(ini, 'utf8');
-  prova(!/class="passos"|como funciona|do pedido à entrega/i.test(html), `${ini}: página inicial com secção de passos`);
+  prova(!doGerador(html, /class="passos"|como funciona|do pedido à entrega/i), `${ini}: página inicial com secção de passos`);
   prova(html.includes('"@type":"LocalBusiness"'), `${ini}: dados estruturados do negócio`);
 }
 
@@ -135,6 +144,8 @@ for (const [i, p] of C.antesDepois.entries()) {
   prova(inicio.includes(`id="ad-${p.slug}"`) === (i < 4), `início: o par «${p.nome}» ${i < 4 ? 'falta' : 'não devia estar lá (só os quatro primeiros)'}`);
   for (const lado of ['antes', 'depois']) prova(limpezaHtml.includes(`alt="${escHtml(FOTOS[p[lado]].alt)}"`), `limpeza: o ${lado} de «${p.nome}» não é a fotografia ${p[lado]}`);
 }
+// sem nenhum par, não fica nem a secção (umas abas vazias) nem uma ligação para ela
+if (!C.antesDepois.length) for (const p of paginas) prova(!/data-abas|#antes-e-depois/.test(readFileSync(p, 'utf8')), `${p.slice(SITE.length)}: sem pares, ainda há o antes e depois`);
 // as fotografias fixas: cada lugar mostra a fotografia que o content/ diz
 prova(inicio.includes(`alt="${escHtml(FOTOS[S.fotos.fachada].alt)}"`), 'início: a casa não mostra a fotografia «A loja por fora»');
 prova(ler('a-nevoa/index.html').includes(`alt="${escHtml(FOTOS[S.fotos.letreiro].alt)}"`), 'a NEVOA: não mostra a fotografia «A loja por dentro»');
@@ -145,18 +156,18 @@ for (const nome of Object.keys(FOTOS)) for (const tipo of ['miniatura', 'grande'
 prova(JSON.stringify(R.NOMES_DOS_ICONES) === JSON.stringify(Object.keys(ICONES_DOS_CARTOES)) && R.NOMES_DOS_ICONES.every((n) => ICONES[n]), 'os ícones das regras e os do site não batem (src/lib/regras.mjs e src/lib/icones.mjs)');
 // a revisão de 21 nov: títulos sem palavras curtas soltas nem hífen partido; legais no Acordo Ortográfico; rodapé sem contactos repetidos
 prova(/perdeu-se<\/span>/.test(ler('404.html')) && /class="nw">perdeu-se/.test(ler('404.html')), '404: «perdeu-se» pode partir no hífen');
-for (const f of ['privacidade/index.html', 'litigios/index.html']) prova(!/rectifica|afect|Protec|actualiza|co-responsab/.test(ler(f)), `${f}: grafia antiga`);
+for (const f of ['privacidade/index.html', 'litigios/index.html']) prova(!doGerador(ler(f), /rectifica|afect|Protec|actualiza|co-responsab/), `${f}: grafia antiga`);
 prova(!/por indicar|Facebook e\/ou/.test(ler('privacidade/index.html')), 'privacidade: marcas por preencher no email ou no Facebook');
 for (const p of paginas) prova(!/rodape__contactos/.test(readFileSync(p, 'utf8')), `${p.slice(SITE.length)}: o rodapé voltou a ter a coluna dos contactos`);
-prova(!/Uma só NEVOA/.test(inicio), 'início: voltou o «Uma só NEVOA»');
-for (const p of paginas) prova(!/todo o distrito do Porto|distrito do Porto\.<\/p>|Felgueiras e distrito do Porto/.test(readFileSync(p, 'utf8')), `${p.slice(SITE.length)}: ainda diz só o distrito do Porto`);
+prova(!doGerador(inicio, /Uma só NEVOA/), 'início: voltou o «Uma só NEVOA»');
+for (const p of paginas) prova(!doGerador(readFileSync(p, 'utf8'), /todo o distrito do Porto|distrito do Porto\.(?=<\/p>)|Felgueiras e distrito do Porto/), `${p.slice(SITE.length)}: ainda diz só o distrito do Porto`);
 prova(/CIAB/.test(ler('litigios/index.html')), 'litígios: falta o CIAB (distrito de Braga)');
 // o estado de cada divisão (o João abre a lavandaria e as recolhas no painel): a etiqueta na página e no cartão, e o
 // «em breve» das descrições só enquanto não abrem
 for (const d of C.divisoes) {
   const pag = ler(d.pagina.slice(1) + 'index.html');
   const breve = d.estado === 'em-breve';
-  if (d.slug !== 'cleaning') prova(pag.includes(breve ? 'etiqueta--breve' : 'etiqueta--ativo'), `${d.pagina}: a etiqueta não diz «${R.ESTADOS[d.estado]}»`);
+  prova(pag.includes(breve ? 'etiqueta--breve' : 'etiqueta--ativo') && !pag.includes(breve ? 'etiqueta--ativo' : 'etiqueta--breve'), `${d.pagina}: a etiqueta não diz «${R.ESTADOS[d.estado]}»`);
   const desc = (pag.match(/<meta name="description" content="([^"]*)"/) || [])[1] || '';
   if (d.slug !== 'cleaning') prova(/em breve/i.test(desc) === breve, `${d.pagina}: a descrição ${breve ? 'devia' : 'não devia'} dizer «em breve»`);
 }

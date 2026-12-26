@@ -17,7 +17,7 @@ import { join, dirname } from 'node:path';
 import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { criarContexto, partilhaMarca } from '../src/templates/util.mjs';
+import { criarContexto, esc, partilhaMarca } from '../src/templates/util.mjs';
 import { pagina, VARIANTES } from '../src/templates/layout.mjs';
 import * as P from '../src/templates/paginas.mjs';
 import { livroCss } from '../legal-comum/index.mjs';
@@ -110,7 +110,9 @@ const tipografia = (html) => html.replace(/<(h[123])([^>]*)>([\s\S]*?)<\/\1>/g, 
   `<${tag}${attrs}>${dentro.split(/(<[^>]+>)/).map((parte) => (parte.startsWith('<') ? parte : tipografiaTexto(parte))).join('')}</${tag}>`);
 // As páginas legais vêm do legal-comum, ainda na grafia antiga: aqui ficam no Acordo Ortográfico, como o resto do site.
 const AO90 = { rectificação: 'retificação', afectar: 'afetar', 'Protecção': 'Proteção', protecção: 'proteção', actualizada: 'atualizada', actualizado: 'atualizado', 'co-responsabilidade': 'corresponsabilidade', efectuar: 'efetuar', objecto: 'objeto', direcção: 'direção', colectiva: 'coletiva' };
-const ortografia = (html) => html.replace(new RegExp(Object.keys(AO90).join('|'), 'g'), (m) => AO90[m]);
+// (o nome da firma e a morada ficam como o João os escreve: uma «Protecção, Lda.» chama-se mesmo assim)
+const DELE = [site.empresa.firma, ...Object.values(site.morada)].filter(Boolean).map((t) => esc(t).replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+const ortografia = (html) => html.replace(new RegExp([...DELE, ...Object.keys(AO90)].join('|'), 'g'), (m) => AO90[m] ?? m);
 
 let nPaginas = 0;
 const todas = [];

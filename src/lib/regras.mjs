@@ -249,6 +249,14 @@ export function horarioTextos(linhas) {
 /* As regras                                                           */
 /* ------------------------------------------------------------------ */
 
+/* UMA PALAVRA QUE PEDE PROVA: desde 27 set 2026 (Diretiva 2024/825), «ecológico» e «amigo do ambiente» só se dizem com o que o prove. O painel
+   lembra-o ao pé do campo; não pára nada, que o texto é de quem o escreve. (Sem «lookbehind»: o Safari mais antigo não o lê.) */
+const RE_AMBIENTE = /(?:^|[^\p{L}])(ecológic[oa]s?|amig[oa]s? do ambiente|soluções sustentáveis)(?=$|[^\p{L}])/iu;
+const lembrarOAmbiente = (P, chave, v, campo) => {
+  const dito = RE_AMBIENTE.exec(texto(v))?.[1];
+  if (dito) P('avisa', `${chave}:ambiente`, `Diz «${dito}»: só o pode dizer se o conseguir provar (com o rótulo ecológico europeu, por exemplo).`, { campo, lembrete: true });
+};
+
 const ECRAS = Object.freeze({ site: 'Empresa', servicos: 'Serviços', fotos: 'Fotografias' });
 
 /** Confere os dados (ver o cabeçalho) e devolve a lista de problemas. */
@@ -285,6 +293,8 @@ function regrasSite(s, { add, fotoExiste, servicos }) {
     P('avisa', 'descricao:em-breve', 'A descrição para o Google ainda diz «em breve», e a lavandaria já está aberta.', { campo: 'descricao', lembrete: true });
   }
 
+  lembrarOAmbiente(P, 'descricao', d, 'descricao');
+
   if (!numeroPortugues(s.telefone)) P('bloqueia', 'telefone', vazio(s.telefone) ? 'Escreva o telefone.' : 'O telefone não é um número português de 9 algarismos.', { campo: 'telefone' });
   if (!vazio(s.whatsapp) && !numeroWhatsApp(s.whatsapp)) P('neutraliza', 'whatsapp', 'O número do WhatsApp não é válido: os botões do WhatsApp ficam fora do site.', { campo: 'whatsapp', efeito: 'sem_whatsapp' });
   if (!emailValido(s.email)) P('bloqueia', 'email', vazio(s.email) ? 'Escreva o email.' : 'O email não está bem escrito.', { campo: 'email' });
@@ -311,6 +321,7 @@ function regrasSite(s, { add, fotoExiste, servicos }) {
   for (const [c, max, falta] of [['titulo', TAMANHOS.zonaTitulo, 'o título da zona'], ['frase', TAMANHOS.zonaFrase, 'a frase da zona'], ['curto', TAMANHOS.zonaCurto, 'a zona em poucas palavras']]) {
     if (vazio(z[c])) P('bloqueia', `zona.${c}`, `Escreva ${falta}.`, { campo: `zona.${c}` });
     else if (texto(z[c]).length > max) P('avisa', `zona.${c}:longo`, `Tem ${texto(z[c]).length} letras: o máximo é ${max}.`, { campo: `zona.${c}` });
+    lembrarOAmbiente(P, `zona.${c}`, z[c], `zona.${c}`);
   }
   if (!Array.isArray(z.areas) || !z.areas.some((a) => !vazio(a))) P('bloqueia', 'zona.areas', 'Escreva pelo menos uma região onde trabalham.', { campo: 'zona.areas' });
   else {
@@ -350,6 +361,7 @@ function regrasServicos(c, { add, fotoExiste }) {
       if (vazio(d.nome) || vazio(d.curto) || !/^\/[a-z-]+\/$/.test(d.pagina || '')) P('bloqueia', `divisao:${d.slug}:forma`, `A divisão «${nome}» não tem o nome, o nome curto ou a página.`);
       if (vazio(d.area)) P('bloqueia', `divisao:${d.slug}:area`, `Escreva o que faz a ${nome}.`, { campo: `divisoes.${i}.area` });
       else if (texto(d.area).length > TAMANHOS.area) P('avisa', `divisao:${d.slug}:area-longa`, `Tem ${texto(d.area).length} letras: o máximo é ${TAMANHOS.area}.`, { campo: `divisoes.${i}.area` });
+      lembrarOAmbiente(P, `divisao:${d.slug}:area`, d.area, `divisoes.${i}.area`);
       if (!Object.hasOwn(ESTADOS, d.estado)) P('bloqueia', `divisao:${d.slug}:estado`, `Escolha se a ${nome} já está disponível.`, { campo: `divisoes.${i}.estado` });
       const fotoBoa = !vazio(d.foto) && fotoExiste(d.foto);
       const iconeBom = NOMES_DOS_ICONES.includes(d.icone);
@@ -375,6 +387,7 @@ function regrasServicos(c, { add, fotoExiste }) {
       const linha = texto(item.linha);
       if (!linha) fora('linha', `${quem} não tem a frase: fica fora do site.`, 'linha');
       else if (linha.length > TAMANHOS.linha) P('avisa', `${lista}.${i}:linha-longa`, `A frase tem ${linha.length} letras: o máximo é ${TAMANHOS.linha}.`, { campo: `${lista}.${i}.linha` });
+      for (const k of ['nome', 'linha']) lembrarOAmbiente(P, `${lista}.${i}:${k}`, item[k], `${lista}.${i}.${k}`);
       if (def.icone && !NOMES_DOS_ICONES.includes(item.icone)) fora('icone', `${quem} não tem desenho: fica fora do site.`, 'icone');
       if (def.espaco) {
         if (typeof item.empresas !== 'boolean') fora('empresas', `${quem} não diz se aparece nas Empresas: fica fora do site.`, 'empresas');
@@ -385,6 +398,7 @@ function regrasServicos(c, { add, fotoExiste }) {
     });
   }
 
+  lembrarOAmbiente(P, 'compromisso', c.compromisso, 'compromisso');
   if (!vazio(c.compromisso) && texto(c.compromisso).length > TAMANHOS.compromisso) P('avisa', 'compromisso:longo', `Tem ${texto(c.compromisso).length} letras: o máximo é ${TAMANHOS.compromisso}.`, { campo: 'compromisso' });
 
   if (!Array.isArray(c.antesDepois)) P('bloqueia', 'antesDepois', 'Falta a lista do antes e depois.', { ecra: 'Antes e depois' });

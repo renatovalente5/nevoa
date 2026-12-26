@@ -151,6 +151,9 @@ function filaEspacos(ctx, { comLinha = false } = {}) {
 </ul>`;
 }
 
+// Sem nenhum par (o João pode tirá-los todos no painel), a secção do antes e depois não se desenha: ficava o título com umas abas vazias.
+const comPares = (ctx, html) => (ctx.conteudo.antesDepois.length ? html : '');
+
 // Antes e depois: as duas fotografias lado a lado (não são do mesmo ângulo, por isso nada de cortina), com abas.
 function antesDepois(ctx, { pares = ctx.conteudo.antesDepois.slice(0, 4), sizes = '(min-width: 900px) 300px, 46vw', id = 'ad' } = {}) {
   const abas = pares.map((p, i) => `<button type="button" role="tab" id="${id}-aba-${p.slug}" aria-controls="${id}-${p.slug}" aria-selected="${i === 0}" tabindex="${i === 0 ? 0 : -1}">${esc(p.nome)}</button>`).join('');
@@ -176,7 +179,7 @@ function nossaCasa(ctx, { titulo = 'A nossa casa, em Felgueiras' } = {}) {
     <h2 class="titulo-seccao" id="t-casa">${titulo}</h2>
     <p class="casa__morada">${icone.local}<span>${moradaHtml(site)}</span></p>
     <div class="casa__acoes">
-      <a class="botao botao--linha" href="${site.mapa}" target="_blank" rel="noopener">Como chegar</a>
+      <a class="botao botao--linha" href="${esc(site.mapa)}" target="_blank" rel="noopener">Como chegar</a>
       <a class="ligacao-seta" href="${ctx.href('/a-nevoa/')}">Conhecer a NEVOA ${icone.seta}</a>
     </div>
   </div>
@@ -241,7 +244,7 @@ function inicioA(ctx) {
   </div>
 </section>
 ${seccao({ id: 'servicos', rot: 'As nossas divisões', titulo: TITULO_DIVISOES, corpo: cartoesDivisoes(ctx) + `<div class="servicos__espacos" id="espacos"><h3 class="servicos__espacos-titulo">Para cada espaço</h3>${filaEspacos(ctx)}</div>` })}
-${seccao({ id: 'antes-e-depois', classe: 'seccao--ad', corpo: `<div class="ad-bloco">
+${comPares(ctx, seccao({ id: 'antes-e-depois', classe: 'seccao--ad', corpo: `<div class="ad-bloco">
   <div class="ad-bloco__texto">
     ${rotulo('Antes e depois')}
     <h2 class="titulo-seccao" id="t-antes-e-depois">Do pó da obra à perfeição</h2>
@@ -249,7 +252,7 @@ ${seccao({ id: 'antes-e-depois', classe: 'seccao--ad', corpo: `<div class="ad-bl
     <a class="ligacao-seta" href="${ctx.href('/limpeza/')}#antes-e-depois">Ver mais resultados ${icone.seta}</a>
   </div>
   ${antesDepois(ctx)}
-</div>` })}
+</div>` }))}
 <section class="seccao seccao--casa" aria-labelledby="t-casa"><div class="contentor">${nossaCasa(ctx)}</div></section>`;
 }
 
@@ -271,7 +274,7 @@ function inicioB(ctx) {
   </div>
 </section>
 ${seccao({ id: 'servicos', rot: 'As nossas divisões', titulo: TITULO_DIVISOES, corpo: cartoesDivisoes(ctx) + `<div class="servicos__espacos" id="espacos"><h3 class="servicos__espacos-titulo">Para cada espaço</h3>${filaEspacos(ctx)}</div>` })}
-${seccao({ id: 'antes-e-depois', classe: 'seccao--ad', corpo: `<div class="ad-bloco">
+${comPares(ctx, seccao({ id: 'antes-e-depois', classe: 'seccao--ad', corpo: `<div class="ad-bloco">
   <div class="ad-bloco__texto">
     ${rotulo('Antes e depois')}
     <h2 class="titulo-seccao" id="t-antes-e-depois">Do pó da obra à perfeição</h2>
@@ -279,7 +282,7 @@ ${seccao({ id: 'antes-e-depois', classe: 'seccao--ad', corpo: `<div class="ad-bl
     <a class="ligacao-seta" href="${ctx.href('/limpeza/')}#antes-e-depois">Ver mais resultados ${icone.seta}</a>
   </div>
   ${antesDepois(ctx)}
-</div>` })}
+</div>` }))}
 <section class="seccao seccao--casa" aria-labelledby="t-casa"><div class="contentor">${nossaCasa(ctx)}</div></section>`;
 }
 
@@ -305,7 +308,7 @@ function inicioC(ctx) {
   <div class="contentor mosaico">
     <a class="peca peca--media peca--limpeza" href="${ctx.href('/limpeza/')}">
       ${video(ctx, 'vidros', { rotulo: 'A equipa da NEVOA a limpar uma janela ao pôr do sol', foco: 30 })}
-      <span class="peca__corpo">${estadoEtiqueta('ativo')}<span class="peca__titulo">Limpeza profissional</span><span class="peca__linha">Casas, empresas, condomínios, alojamento local e pós-obra.</span></span>
+      <span class="peca__corpo">${estadoEtiqueta(divisao(ctx, 'cleaning').estado)}<span class="peca__titulo">Limpeza profissional</span><span class="peca__linha">Casas, empresas, condomínios, alojamento local e pós-obra.</span></span>
     </a>
     <a class="peca peca--media peca--lavandaria" href="${ctx.href('/lavandaria/')}">
       ${foto(ctx, 'marca-lavandaria', { sizes: '(min-width: 900px) 380px, 92vw' })}
@@ -317,10 +320,10 @@ function inicioC(ctx) {
       <span class="peca__linha">Escritórios, indústria, comércio e condomínios, com um plano à medida.</span>
       <span class="seta-circulo" aria-hidden="true">${icone.seta}</span>
     </a>
-    <div class="peca peca--ad">
+    ${comPares(ctx, `<div class="peca peca--ad">
       <div class="peca__cab">${rotulo('Antes e depois')}<h2 class="peca__titulo">Do pó da obra à perfeição</h2><p class="peca__linha">Uma moradia acabada de construir, entregue pronta a habitar.</p><a class="ligacao-seta" href="${ctx.href('/limpeza/')}#antes-e-depois">Ver mais resultados ${icone.seta}</a></div>
       ${antesDepois(ctx, { sizes: '(min-width: 900px) 260px, 44vw', id: 'adc' })}
-    </div>
+    </div>`)}
     <div class="peca peca--espacos">
       <h2 class="peca__titulo">Para cada espaço</h2>
       <ul class="fichas" role="list">${ctx.conteudo.espacos.map((e) => `<li><a href="${ctx.href(paginaDoEspaco(e))}#${e.slug}">${icone[e.icone]}${esc(e.nome)}</a></li>`).join('')}</ul>
@@ -348,7 +351,7 @@ export function limpeza(ctx) {
   const corpo = `${cabecalho({
     rotuloTexto: rotuloDivisao(ctx, 'cleaning'),
     titulo: 'Espaços limpos. <span class="dourado">Vidas mais leves.</span>',
-    estado: estadoEtiqueta('ativo'),
+    estado: estadoEtiqueta(divisao(ctx, 'cleaning').estado),
     frase: 'Serviços profissionais de limpeza, com soluções personalizadas e adaptadas às necessidades de cada cliente. Para casas e empresas, em todo o Norte.',
     acoes: `${botaoPedido(ctx, 'casa')}${botaoWhatsapp(ctx)}`,
   })}
@@ -366,7 +369,7 @@ ${seccao({ id: 'tipos', rot: 'O que fazemos', titulo: 'Os nossos serviços de li
     ${c.tiposLimpeza.map((t) => `<li>${icone.check}<div><h3>${esc(t.nome)}</h3><p>${esc(t.linha)}</p></div></li>`).join('\n    ')}
   </ul>
 </div>` })}
-${seccao({ id: 'pos-obra', classe: 'seccao--ad', corpo: `<div class="ad-bloco ad-bloco--largo" id="antes-e-depois">
+${comPares(ctx, seccao({ id: 'pos-obra', classe: 'seccao--ad', corpo: `<div class="ad-bloco ad-bloco--largo" id="antes-e-depois">
   <div class="ad-bloco__texto">
     ${rotulo('Limpeza pós-obra · antes e depois')}
     <h2 class="titulo-seccao" id="t-pos-obra">A obra termina. O nosso trabalho começa.</h2>
@@ -374,7 +377,7 @@ ${seccao({ id: 'pos-obra', classe: 'seccao--ad', corpo: `<div class="ad-bloco ad
     ${botaoPedido(ctx, 'posobra', 'Pedir orçamento para pós-obra', 'botao botao--linha')}
   </div>
   ${antesDepois(ctx, { pares: c.antesDepois, id: 'adl', sizes: '(min-width: 900px) 320px, 46vw' })}
-</div>` })}
+</div>` }))}
 ${seccao({ id: 'porque', rot: 'Porquê a NEVOA', titulo: 'Mais do que limpeza. Confiança.', sub: esc(c.compromisso), corpo: porque(ctx) })}`;
   return {
     caminho: '/limpeza/',
@@ -410,9 +413,9 @@ export function empresas(ctx) {
     frase: 'Um parceiro de limpeza com um plano feito para a sua operação: qualidade, profissionalismo, rigor e flexibilidade, com um acompanhamento próximo.',
     acoes: `${botaoPedido(ctx, 'empresa', 'Agendar uma reunião ou visita')}${botaoWhatsapp(ctx, 'WhatsApp', 'Olá! Gostava de agendar uma reunião ou uma visita para a limpeza da minha empresa.')}`,
   })}
-${seccao({ id: 'espacos', rot: 'Onde atuamos', titulo: 'Soluções para cada tipo de empresa', corpo: `<ul class="grelha-cartoes grelha-cartoes--5" role="list">
+${deEmpresa.length ? seccao({ id: 'espacos', rot: 'Onde atuamos', titulo: 'Soluções para cada tipo de empresa', corpo: `<ul class="grelha-cartoes grelha-cartoes--5" role="list">
   ${deEmpresa.map((e) => `<li class="cartao" id="${e.slug}"><span class="circulo-icone">${icone[e.icone]}</span><h3>${esc(e.nome)}</h3><p>${esc(e.linha)}</p></li>`).join('\n  ')}
-</ul>` })}
+</ul>` }) : ''}
 ${seccao({ id: 'como-trabalhamos', rot: 'Como trabalhamos', titulo: 'Da avaliação ao acompanhamento', corpo: `<div class="dividido dividido--inverso">
   <ol class="passos" role="list">
     ${c.passosEmpresas.map((p, i) => `<li class="passo"><span class="passo__n">${String(i + 1).padStart(2, '0')}</span><div><h3>${esc(p.nome)}</h3><p>${esc(p.linha)}</p></div></li>`).join('\n    ')}
@@ -511,7 +514,7 @@ export function sobre(ctx) {
       <li>${icone.estrela}<span><b>Limpeza profissional no terreno</b> desde 1 de outubro de 2026.</span></li>
       <li>${icone.local}<span><b>Sede em Felgueiras</b>, a trabalhar em todo o Norte.</span></li>
     </ul>
-    <div class="cab__acoes">${botaoPedido(ctx)}<a class="botao botao--linha" href="${site.mapa}" target="_blank" rel="noopener">Como chegar</a></div>
+    <div class="cab__acoes">${botaoPedido(ctx)}<a class="botao botao--linha" href="${esc(site.mapa)}" target="_blank" rel="noopener">Como chegar</a></div>
   </div>
   <figure class="sobre__foto">${foto(ctx, site.fotos.letreiro, { sizes: '(min-width: 900px) 440px, 92vw', prioridade: true })}<figcaption>Estamos na ${esc(site.morada.rua.replace(/, Lote.*$/, ''))}, em Felgueiras.</figcaption></figure>
 </div>
@@ -545,7 +548,7 @@ export function contactos(ctx) {
       <li class="contacto"><span class="circulo-icone">${icone.telefone}</span><div><h2>Telefone</h2>${telefoneHtml(site.telefone, { frase: 'com-a' })}</div></li>
       <li class="contacto"><span class="circulo-icone">${icone.email}</span><div><h2>Email</h2><a href="mailto:${site.email}">${esc(site.email)}</a></div></li>
       <li class="contacto"><span class="circulo-icone">${icone.relogio}</span><div><h2>Horário</h2><p>${esc(site.horario.texto)}</p></div></li>
-      <li class="contacto"><span class="circulo-icone">${icone.local}</span><div><h2>A nossa loja</h2><p>${moradaHtml(site)}</p><a href="${site.mapa}" target="_blank" rel="noopener">Como chegar</a></div></li>
+      <li class="contacto"><span class="circulo-icone">${icone.local}</span><div><h2>A nossa loja</h2><p>${moradaHtml(site)}</p><a href="${esc(site.mapa)}" target="_blank" rel="noopener">Como chegar</a></div></li>
       <li class="contacto"><span class="circulo-icone">${icone.instagram}</span><div><h2>Instagram</h2><a href="https://www.instagram.com/${site.instagram}/" target="_blank" rel="noopener">@${esc(site.instagram)}</a></div></li>
     </ul>
     ${pedido(ctx)}

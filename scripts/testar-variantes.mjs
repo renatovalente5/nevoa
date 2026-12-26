@@ -3,7 +3,7 @@
 // a lavandaria e as recolhas abertas, a firma e o NIF, um horário com almoço e sábado, um telefone fixo sem WhatsApp,
 // uma morada sem vírgula; espaços tirados, juntados e trocados de lugar, pares do antes e depois tirados, outras
 // fotografias nos lugares fixos; e o que as regras tiram do site (um cartão sem nome, um par sem fotografia, um WhatsApp
-// mal escrito). Cada variante constrói e passa o scripts/testar.mjs; a última (um telefone que não é número) tem de PARAR
+// mal escrito); as palavras que ele pode escrever; e nada do antes e depois. Cada variante constrói e passa o scripts/testar.mjs; a última (um telefone que não é número) tem de PARAR
 // a publicação, com a anotação do ecrã.
 //   node scripts/testar-variantes.mjs          (antes: python3 scripts/imagens.py, para haver .cache/imagens)
 import { mkdtempSync, cpSync, symlinkSync, readFileSync, writeFileSync, rmSync, mkdirSync, existsSync } from 'node:fs';
@@ -58,6 +58,27 @@ const VARIANTES = [
     serv.divisoes.find((d) => d.slug === 'express').foto = 'tambem-nao-existe';
     fotos['loja-letreiro'].foco = 140;
   }, { avisos: 7 }],
+  /* As palavras que o testar.mjs não deixa ao gerador, e nomes com hífenes ao pé da pontuação: escritas por ele no painel, publicam-se. */
+  ['o que ele pode escrever no painel', (site, serv, fotos) => {
+    serv.tiposLimpeza[1] = { nome: 'Limpeza pós-obra, vidros e caixilharias', linha: 'Do pedido à entrega: como funciona a nossa garantia de qualidade.' };
+    serv.espacos[0].nome = 'Pré-fabricados, T0-T1 (novos)';
+    serv.espacos[0].linha = 'Com produtos ecológicos e amigos do ambiente, em todo o distrito do Porto.';
+    serv.espacos[1].linha = 'Uma só NEVOA: WhatsApp ' + site.telefone + '. {{undefined}}';
+    serv.espacos[2].nome = 'Salões'.normalize('NFD');
+    serv.antesDepois[0].nome = 'Pós-obra: sala';
+    serv.divisoes[0].area = 'Do pedido à entrega';
+    serv.compromisso = '';
+    site.descricao = 'Limpezas em Felgueiras.';
+    site.zona = { ...site.zona, frase: 'Trabalhamos no distrito do Porto.' };
+    site.empresa = { firma: 'Protecção & Brilho, Lda.', nif: nifCom('51234567') };
+    site.mapa = 'https://www.google.com/maps/place/NEVOA/@41.36,-8.19,17z/data=!3m1!4b1?entry=ttu&g_ep=abc';
+    fotos[serv.antesDepois[0].antes].alt = 'A sala antes da obra, com garantia de "pó" em todo o lado';
+  }, { avisos: 1 }],
+  ['a limpeza em breve, nenhum par do antes e depois e nenhum espaço de empresa', (site, serv) => {
+    serv.divisoes.find((d) => d.slug === 'cleaning').estado = 'em-breve';
+    serv.antesDepois = [];
+    for (const e of serv.espacos) e.empresas = false;
+  }],
   ['um telefone que não é número PARA a publicação', (site) => { site.telefone = '12345'; }, { para: /::error title=Empresa::O telefone não é um número português/ }],
 ];
 
