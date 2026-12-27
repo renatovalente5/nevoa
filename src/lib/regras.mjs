@@ -254,7 +254,7 @@ export function horarioTextos(linhas) {
 const RE_AMBIENTE = /(?:^|[^\p{L}])(ecológic[oa]s?|amig[oa]s? do ambiente|soluções sustentáveis)(?=$|[^\p{L}])/iu;
 const lembrarOAmbiente = (P, chave, v, campo) => {
   const dito = RE_AMBIENTE.exec(texto(v))?.[1];
-  if (dito) P('avisa', `${chave}:ambiente`, `Diz «${dito}»: só o pode dizer se o conseguir provar (com o rótulo ecológico europeu, por exemplo).`, { campo, lembrete: true });
+  if (dito) P('avisa', `${chave}:ambiente`, `«${dito}» só se pode dizer com prova: o rótulo ecológico europeu, por exemplo.`, { campo, lembrete: true });
 };
 
 const ECRAS = Object.freeze({ site: 'Empresa', servicos: 'Serviços', fotos: 'Fotografias' });
