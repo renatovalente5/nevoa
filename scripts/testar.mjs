@@ -77,7 +77,7 @@ for (const p of paginas) {
   prova(/\(Chamada para a rede (móvel|fixa) nacional\)/.test(html), `${rel}: telefone sem a nota da chamada`);
   prova(!doGerador(corpo, new RegExp(`WhatsApp[^<]{0,40}${S.telefone}`)), `${rel}: o WhatsApp mostra o número (só a ligação)`);
   prova(/<p>© \d{4} NEVOA Premium Services<\/p>/.test(html), `${rel}: linha do © diferente de «© ano Marca»`);
-  prova(!/NIF \d|\b\d{9}\b(?![^<]*telefone)/.test(html.match(/<footer[\s\S]*<\/footer>/)?.[0].replace(/tel:\+351\d+/g, '').split(S.telefone).join('') || ''), `${rel}: o rodapé tem NIF ou outros dados da empresa`);
+  prova(!/NIF \d|\b\d{9}\b(?![^<]*telefone)/.test(html.match(/<footer[\s\S]*<\/footer>/)?.[0].replace(/tel:\+351\d+|wa\.me\/\d+/g, '').split(S.telefone).join('') || ''), `${rel}: o rodapé tem NIF ou outros dados da empresa`);
   prova(!doGerador(semScripts, /soluções sustentáveis|ecológic|amigo do ambiente/i), `${rel}: alegação ambiental genérica`);
   prova(!doGerador(semScripts, /qualidade garantida|garantia de/i), `${rel}: promessa de garantia`);
 }
@@ -137,6 +137,7 @@ prova(tem(contactos, S.morada.codigoPostal) && tem(contactos, S.morada.localidad
 prova(S.empresa.firma ? tem(contactos, `${S.empresa.firma} · NIF ${S.empresa.nif}`) : tem(contactos, 'Firma e NIF [por confirmar]'), 'contactos: a firma e o NIF');
 prova(S.empresa.firma ? tem(ler('privacidade/index.html'), `${S.empresa.firma}, NIF ${S.empresa.nif}`) : tem(ler('privacidade/index.html'), '[firma e NIF por confirmar]'), 'privacidade: a firma e o NIF');
 prova(Boolean(S.whatsapp) === /wa\.me\//.test(contactos), 'contactos: o WhatsApp aparece sem número, ou falta com número');
+prova(!/wa\.me\/[29]\d{8}\b/.test(contactos), 'contactos: o WhatsApp de um número português sem o indicativo');
 // o antes e depois: todos os pares na Limpeza, os quatro primeiros na página inicial, cada um com as duas fotografias
 const limpezaHtml = ler('limpeza/index.html');
 for (const [i, p] of C.antesDepois.entries()) {

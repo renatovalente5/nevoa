@@ -161,10 +161,11 @@ export function numeroPortugues(v) {
 export const eTelemovel = (v) => /^9[1236]\d{7}$/.test(numeroPortugues(v) ?? '');
 /** O telefone como o site o escreve: «910 079 994». */
 export const telefoneFormatado = (v) => { const d = numeroPortugues(v); return d ? `${d.slice(0, 3)} ${d.slice(3, 6)} ${d.slice(6)}` : ''; };
-/** O WhatsApp como o wa.me o quer: o indicativo e o número, só algarismos («351912345678»). */
+/** O WhatsApp como o wa.me o quer: o indicativo e o número, só algarismos («351912345678»). Um número português, de telemóvel ou fixo
+    (o WhatsApp Business também o aceita), leva o 351. */
 export function numeroWhatsApp(v) {
   const s = String(v ?? '').replace(/[\s.()-]/g, '').replace(/^(\+|00)/, '');
-  if (/^9[1236]\d{7}$/.test(s)) return '351' + s;
+  if (/^(9[1236]|2\d)\d{7}$/.test(s)) return '351' + s;
   return /^[1-9]\d{7,14}$/.test(s) ? s : null;
 }
 /** O nome do Instagram, do que se escrever: «@nevoaservices», o endereço do perfil ou o nome. */

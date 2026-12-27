@@ -34,7 +34,7 @@ const VARIANTES = [
   ['a lavandaria aberta, e a descrição para o Google ainda a dizer «em breve» (o lembrete do painel)', (site, serv) => {
     serv.divisoes.find((d) => d.slug === 'laundry').estado = 'ativo';
   }],
-  ['listas e fotografias mexidas', (site, serv) => {
+  ['listas e fotografias mexidas, e o WhatsApp num número fixo', (site, serv) => {
     serv.espacos = serv.espacos.filter((e) => e.slug !== 'coworking');
     serv.espacos.splice(2, 0, { slug: gerarSlug('Escolas e creches', serv.espacos.map((e) => e.slug)), nome: 'Escolas e creches', icone: 'predio', linha: 'Salas, refeitórios e recreios limpos todos os dias.', empresas: true });
     serv.espacos.push({ slug: gerarSlug('Porque', serv.espacos.map((e) => e.slug)), nome: 'Porque', icone: 'casa', linha: 'Um espaço cujo endereço seria uma âncora da página.', empresas: false });
@@ -44,6 +44,7 @@ const VARIANTES = [
     serv.tiposLimpeza.push({ nome: 'Limpeza de estofos', linha: 'Sofás, cadeiras e colchões limpos a fundo.' });
     serv.roupa = serv.roupa.slice(0, 3);
     serv.antesDepois = serv.antesDepois.filter((p) => !['cozinha', 'duche'].includes(p.slug)).reverse();
+    site.whatsapp = '253 000 000';
     site.fotos = { fachada: 'loja-letreiro', letreiro: 'marca-limpeza', empresas: 'posobra-cozinha-depois' };
     const lav = serv.divisoes.find((d) => d.slug === 'laundry'); lav.foto = null; lav.icone = 'maquina';
     serv.divisoes.find((d) => d.slug === 'express').foto = 'loja-fachada';
