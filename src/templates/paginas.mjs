@@ -513,7 +513,7 @@ export function sobre(ctx) {
     </ul>
     <div class="cab__acoes">${botaoPedido(ctx)}<a class="botao botao--linha" href="${site.mapa}" target="_blank" rel="noopener">Como chegar</a></div>
   </div>
-  <figure class="sobre__foto">${foto(ctx, site.fotos.letreiro, { sizes: '(min-width: 900px) 440px, 92vw', prioridade: true })}<figcaption>A nossa loja, na ${esc(site.morada.rua.replace(/, Lote.*$/, ''))}, em Felgueiras.</figcaption></figure>
+  <figure class="sobre__foto">${foto(ctx, site.fotos.letreiro, { sizes: '(min-width: 900px) 440px, 92vw', prioridade: true })}<figcaption>Estamos na ${esc(site.morada.rua.replace(/, Lote.*$/, ''))}, em Felgueiras.</figcaption></figure>
 </div>
 ${seccao({ id: 'divisoes', rot: esc(site.marca), titulo: 'As nossas divisões', corpo: tabelaDivisoes(ctx) })}
 ${seccao({ id: 'compromisso', rot: 'O nosso compromisso', titulo: `${nDivisoes(ctx)} divisões, um só padrão de excelência`, corpo: pilares(ctx) })}`;
@@ -599,7 +599,9 @@ export function privacidade(ctx) {
     email: 'outro',
     emailNome: 'Dominios.pt (Dominios S.A.)',
     whatsapp: Boolean(site.whatsapp),
-    instagram: true,
+    instagram: Boolean(site.instagram),
+    facebookPage: Boolean(site.facebook),
+    manutencao: { nome: 'R-Digital' },
     repositorioPublico: true,
   };
   const corpo = `${cabecalho({ rotuloTexto: 'Privacidade', titulo: 'Política de privacidade', frase: 'Como tratamos os dados de quem nos contacta.' })}
@@ -611,13 +613,13 @@ export function privacidade(ctx) {
   <p>A base é o seu pedido e o contrato que daí resulte (RGPD, art. 6.º, n.º 1, alínea b)) e, na faturação, a obrigação legal (alínea c)).</p>
   <p>Para saber quantas visitas o site tem, contamos as páginas vistas no próprio site, sem guardar nada no seu aparelho nem o endereço IP: só a página, de onde veio a visita (por exemplo, do Google) e o país. A base é o nosso interesse legítimo (alínea f)).</p>
   <h2>Por quanto tempo</h2>
-  <ul><li>${esc(prazos.pedidosDeContacto.texto)}</li><li>${esc(prazos.encomendas.texto.replace('Encomendas e facturas', 'Serviços prestados e faturas'))}</li></ul>
+  <ul><li>${esc(prazos.pedidosDeContacto.texto)}</li><li>${esc(prazos.encomendas.texto.replace('Encomendas:', 'Serviços prestados:'))}</li></ul>
   <h2>Quem mais os vê</h2>
   ${destinatariosHtml(config, { formato: 'lista' })
     // o email da NEVOA (MX da Dominios.pt, Faro): servidores em Portugal, conferido a 21 nov 2026
     .replace('Dominios.pt (Dominios S.A.)</strong> (por indicar)', 'Dominios.pt (Dominios S.A.)</strong> (Portugal)')
     .replace(/(Dominios\.pt[\s\S]*?)Por confirmar\./, '$1Sem transferência: os dados ficam na União Europeia.')}
-  ${frasesPrivacidade(config).map((f) => `<p>${esc(f.replace('Temos página no Facebook e/ou perfil no Instagram. As estatísticas dessas páginas', 'Temos perfil no Instagram. As estatísticas desse perfil'))}</p>`).join('\n  ')}
+  ${frasesPrivacidade(config).map((f) => `<p>${esc(f)}</p>`).join('\n  ')}
   <h2>Os seus direitos</h2>
   ${direitosHtml({ email: site.email })}
 </div>`;
